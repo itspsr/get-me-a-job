@@ -1,0 +1,18 @@
+services:
+  api:
+    build:
+      context: .
+    env_file: .env
+    ports:
+      - "127.0.0.1:8000:8000"
+  web:
+    build:
+      context: web
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+        NEXT_PUBLIC_SUPABASE_URL: ${SUPABASE_URL:?Set SUPABASE_URL in .env}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:?Set the publishable Supabase key in .env}
+    environment:
+      HOSTNAME: 0.0.0.0
+    ports:
+      - "127.0.0.1:3000:3000"

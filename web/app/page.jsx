@@ -131,7 +131,7 @@ export default function Home() {
   }
 
   return <main className="mx-auto max-w-6xl px-5 pb-20">
-    <header className="top"><a href="/" className="brand"><span aria-hidden="true">✦</span> Get Me a Job</a>
+    <header className="top"><a href="/" className="brand"><img src="/mark.svg" alt="" width="32" height="32" /> Get Me a Job</a>
       {session && <button className="secondary" onClick={async () => { await auth.auth.signOut(); setRun(null); setRunId(""); setRuns([]); setDrafts({}); setFile(null); setStage({}); }}>Sign out</button>}
     </header>
     <section className="hero">

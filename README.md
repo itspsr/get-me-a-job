@@ -1,6 +1,41 @@
-# Get Me a Job
+# Get Me a Job — AI Resume Matcher & Job Application Tracker
+
+![Get Me a Job logo](web/public/mark.svg)
 
 An open-source resume-to-application workspace for students, recent graduates, and other job seekers. Upload a PDF or DOCX, see the agent pipeline find and verify roles, then review a tailored draft and work through the employer's application.
+
+[Get the latest release](https://github.com/itspsr/get-me-a-job/releases/latest) · [Quick install](#quick-install-with-docker-compose) · [Deployment guide](DEPLOYMENT.md)
+
+## See it in action
+
+![Get Me a Job demo covering agent progress, matched jobs and application drafts](docs/demo.gif)
+
+The screenshots and demo use fictional applicant and employer data.
+
+| Job matches and progress | Tailored application draft |
+| --- | --- |
+| ![Dashboard with a scored graduate job](docs/dashboard.png) | ![Resume summary, cover letter, answers, and supporting evidence](docs/application-draft.png) |
+
+## Quick install with Docker Compose
+
+1. Install Docker with Compose v2. Create a Supabase project, run [db/schema.sql](db/schema.sql) in SQL Editor, and allow `http://localhost:3000` in Supabase Auth. Use the project's publishable key for `SUPABASE_ANON_KEY`.
+2. Clone the repository and copy the settings template.
+
+   ```bash
+   git clone https://github.com/itspsr/get-me-a-job.git
+   cd get-me-a-job
+   cp .env.example .env
+   docker run --rm python:3.12-alpine python -c 'import os,base64; print(base64.urlsafe_b64encode(os.urandom(32)).decode())'
+   ```
+
+3. In `.env`, fill `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `OPENAI_API_KEY`. Paste the generated key into `DATA_ENCRYPTION_KEY`. Use the session pooler URL with TLS. Keep `WEB_ORIGIN=http://localhost:3000`.
+4. Build and start both containers.
+
+   ```bash
+   docker compose up --build
+   ```
+
+   Open [http://localhost:3000](http://localhost:3000). The backend health endpoint is [http://localhost:8000/health](http://localhost:8000/health). Supabase and OpenAI are external services. After changing any frontend build variable, run `docker compose up --build` again. Stop with `docker compose down`.
 
 ## Build phases
 
@@ -18,7 +53,8 @@ get-me-a-job/
 ├── .env.example                Backend configuration
 ├── .gitignore
 ├── .dockerignore
-├── Dockerfile                  Render/Railway backend image
+├── compose.yaml                Local frontend and backend containers
+├── Dockerfile                  Backend container
 ├── LICENSE
 ├── DEPLOYMENT.md
 ├── contracts.json              Machine-readable agent inputs and outputs
@@ -36,6 +72,7 @@ get-me-a-job/
 ├── tests/test_jobs.py
 └── web/
     ├── .env.example             Browser-safe configuration
+    ├── Dockerfile              Frontend container
     ├── package.json
     ├── package-lock.json
     ├── postcss.config.mjs
@@ -62,7 +99,7 @@ The supervisor claims jobs from a DB queue and records progress after each stage
 
 ## Run locally
 
-Requires Python 3.11+, Node.js 22+, a Supabase project with email sign-in, and an OpenAI API key.
+Use these steps if running directly with Python and Node.js. Requires Python 3.11+, Node.js 22+, a Supabase project with email sign-in, and an OpenAI API key. Clone the repository using the command above or extract the source archive from the latest release.
 
 1. Run [db/schema.sql](db/schema.sql) in Supabase SQL Editor. Set your site's URL and redirect allowlist to include `http://localhost:3000`.
 2. From the repository root, set up the backend.
